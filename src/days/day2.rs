@@ -5,8 +5,8 @@ use crate::days::{AocDay, Day2};
 const S: &str = "roygbv";
 const LEN: usize = S.len();
 
-impl AocDay for Day2 {
-    fn part1() {
+impl AocDay<usize> for Day2 {
+    fn part1() -> Result<usize, ()> {
         let input = read_to_string("inputs/day2.txt").unwrap();
         let input = input.trim();
 
@@ -16,10 +16,10 @@ impl AocDay for Day2 {
             (p, pos + increase)
         });
 
-        println!("pos {pos}");
+        Ok(pos)
     }
 
-    fn part2() {
+    fn part2() -> Result<usize, ()> {
         let input = read_to_string("inputs/day2.txt").unwrap();
         let input = input.trim();
 
@@ -39,7 +39,7 @@ impl AocDay for Day2 {
             },
         );
 
-        println!("position {pos}");
+        Ok(pos)
     }
 }
 

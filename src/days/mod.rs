@@ -1,25 +1,39 @@
+use std::fmt::Debug;
 use std::time::Instant;
 
 mod day1;
 mod day2;
 
+#[derive(Debug, Default)]
 pub struct Day1;
+
+#[derive(Debug, Default)]
 pub struct Day2;
 
-pub trait AocDay {
-    fn part1();
-    fn part2();
+pub trait AocDay<T: Debug> {
+    fn part1() -> Result<T, ()>;
+    fn part2() -> Result<T, ()>;
 
-    fn execute() {
-        measure(|| Self::part1());
-        measure(|| Self::part2());
+    fn execute(&self)
+    where
+        Self: Debug,
+    {
+        self.measure(1, || Self::part1());
+        self.measure(2, || Self::part2());
     }
-}
 
-fn measure<T: Fn()>(f: T) {
-    let instant = Instant::now();
+    fn measure<F: Fn() -> Result<T, ()>>(&self, part: u8, f: F)
+    where
+        T: Debug,
+        Self: Debug,
+    {
+        let instant = Instant::now();
 
-    f();
-
-    println!("Duration: {:?}\n", instant.elapsed())
+        f().map_or_default(|f| {
+            println!(
+                "{self:#?} part{part} Result: {f:?} Duration: {:?}",
+                instant.elapsed()
+            )
+        });
+    }
 }
