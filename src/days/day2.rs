@@ -1,42 +1,46 @@
 use std::{collections::VecDeque, fs::read_to_string};
 
+use crate::days::{AocDay, Day2};
+
 const S: &str = "roygbv";
 const LEN: usize = S.len();
 
-pub fn day2() {
-    let input = read_to_string("inputs/day2.txt").unwrap();
-    let input = input.trim();
+impl AocDay for Day2 {
+    fn part1() {
+        let input = read_to_string("inputs/day2.txt").unwrap();
+        let input = input.trim();
 
-    let (_, pos) = input.chars().fold((0, 0), |(offset, pos), c| {
-        let (increase, p) = find_increase(c, offset);
+        let (_, pos) = input.chars().fold((0, 0), |(offset, pos), c| {
+            let (increase, p) = find_increase(c, offset);
 
-        (p, pos + increase)
-    });
+            (p, pos + increase)
+        });
 
-    println!("pos {pos}");
-}
+        println!("pos {pos}");
+    }
 
-pub fn day2_2() {
-    let input = read_to_string("inputs/day2.txt").unwrap();
-    let input = input.trim();
+    fn part2() {
+        let input = read_to_string("inputs/day2.txt").unwrap();
+        let input = input.trim();
 
-    let (_, pos, _) = input.chars().fold(
-        (0, 0, VecDeque::from_iter(input.chars())),
-        |(offset, pos, mut choices), _| {
-            let ((increase, choice_index), index) = choices
-                .iter()
-                .enumerate()
-                .map(|(i, x)| (find_increase(*x, offset), i))
-                .max()
-                .unwrap();
+        let (_, pos, _) = input.chars().fold(
+            (0, 0, VecDeque::from_iter(input.chars())),
+            |(offset, pos, mut choices), _| {
+                let ((increase, choice_index), index) = choices
+                    .iter()
+                    .enumerate()
+                    .map(|(i, x)| (find_increase(*x, offset), i))
+                    .max()
+                    .unwrap();
 
-            choices.remove(index);
+                choices.remove(index);
 
-            (choice_index, pos + increase, choices)
-        },
-    );
+                (choice_index, pos + increase, choices)
+            },
+        );
 
-    println!("position {pos}");
+        println!("position {pos}");
+    }
 }
 
 fn find_increase(c: char, offset: usize) -> (usize, usize) {
