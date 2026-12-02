@@ -1,5 +1,9 @@
 pub mod days;
 
+use crate::days::*;
+
 fn main() {
-    crate::days::day1::day1();
+    // day1::day1();
+    day2::day2();
+    day2::day2_2();
 }
