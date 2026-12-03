@@ -23,23 +23,7 @@ impl AocDay<usize> for Day2 {
         let input = read_to_string("inputs/day2.txt").unwrap();
         let input = input.trim();
 
-        let (_, pos, _) = input.chars().fold(
-            (0, 0, VecDeque::from_iter(input.chars())),
-            |(offset, pos, mut choices), _| {
-                let ((increase, choice_index), index) = choices
-                    .iter()
-                    .enumerate()
-                    .map(|(i, x)| (find_increase(*x, offset), i))
-                    .max()
-                    .unwrap();
-
-                choices.remove(index);
-
-                (choice_index, pos + increase, choices)
-            },
-        );
-
-        Ok(pos)
+        Ok(6 * input.len() - 5)
     }
 }
 

@@ -3,5 +3,9 @@ name = "adventofcode2026"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "aoc"
+path = "src/lib.rs"
+
 [dependencies]
 itertools = "0.15.0"
