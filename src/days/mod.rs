@@ -4,6 +4,7 @@ use std::time::Instant;
 mod day1;
 mod day2;
 mod day3;
+mod day4;
 
 #[derive(Debug, Default)]
 pub struct Day1;
@@ -13,6 +14,9 @@ pub struct Day2;
 
 #[derive(Debug, Default)]
 pub struct Day3;
+
+#[derive(Debug, Default)]
+pub struct Day4;
 
 pub trait AocDay<T: Debug> {
     fn part1() -> Result<T, ()>;

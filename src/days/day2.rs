@@ -1,4 +1,4 @@
-use std::{collections::VecDeque, fs::read_to_string};
+use std::fs::read_to_string;
 
 use crate::days::{AocDay, Day2};
 

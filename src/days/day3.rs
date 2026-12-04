@@ -1,10 +1,10 @@
 use std::{collections::HashSet, fs::read_to_string};
 
+use aoc::{GridPosition, Point, VectorLength};
 use itertools::Itertools;
 
 use crate::{
     days::{AocDay, Day3},
-    lib::{GridPosition, Point, VectorLength},
 };
 
 impl AocDay<usize> for Day3 {
@@ -64,7 +64,7 @@ fn part2(input: &str) -> Result<usize, ()> {
         (usize, usize),
     )> = HashSet::new();
 
-    for (i, (x, y)) in points.iter().enumerate() {
+    for (_i, (x, y)) in points.iter().enumerate() {
         let candidates = points
             .iter()
             .filter(|(xx, yy)| (*xx, *yy) != (*x, *y))

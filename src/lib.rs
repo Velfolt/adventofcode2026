@@ -1,4 +1,10 @@
-use std::{fmt::Debug, ops::Sub};
+use std::{fmt::Debug, fs::read_to_string, ops::Sub};
+
+pub fn read_to_string_trimmed(path: &str) -> String {
+    let contents = read_to_string(path).unwrap();
+
+    contents.trim().to_owned()
+}
 
 pub struct InspectPrint<I: Iterator> {
     iter: I,
