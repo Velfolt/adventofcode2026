@@ -5,6 +5,9 @@ mod day1;
 mod day2;
 mod day3;
 mod day4;
+mod day5;
+mod day6;
+mod day7;
 
 #[derive(Debug, Default)]
 pub struct Day1;
@@ -17,6 +20,15 @@ pub struct Day3;
 
 #[derive(Debug, Default)]
 pub struct Day4;
+
+#[derive(Debug, Default)]
+pub struct Day5;
+
+#[derive(Debug, Default)]
+pub struct Day6;
+
+#[derive(Debug, Default)]
+pub struct Day7;
 
 pub trait AocDay<T: Debug> {
     fn part1() -> Result<T, ()>;
