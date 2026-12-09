@@ -1,9 +1,6 @@
-use std::{
-    collections::{HashMap, VecDeque},
-    ops::{Deref, Index},
-};
+use std::collections::{HashMap, VecDeque};
 
-use aoc::{AdventOfCodeIteratorUtils, read_to_string_trimmed};
+use aoc::read_to_string_trimmed;
 use itertools::Itertools;
 use regex::regex;
 use z3::{
@@ -117,8 +114,6 @@ impl AocDay<(i64, i64)> for Day7 {
             }
         }
 
-        //let a = fun_name(&mut coordinates);
-
         let MapInstruction::Coordinate(coordinate) = coordinates.get("SHOVEL").unwrap() else {
             unreachable!();
         };
@@ -129,9 +124,7 @@ impl AocDay<(i64, i64)> for Day7 {
     fn part2() -> Result<(i64, i64), ()> {
         let input = read_to_string_trimmed("inputs/day7.txt");
 
-        let mut coordinates = HashMap::new();
-
-        input
+        let coordinates = input
             .split("\n")
             .map(|line| {
                 if let Some(captures) = regex!("(.+) is at (.+),(.+)").captures(line) {
@@ -181,9 +174,7 @@ impl AocDay<(i64, i64)> for Day7 {
 
                 unreachable!()
             })
-            .for_each(|(a, b)| {
-                coordinates.insert(a, b);
-            });
+            .collect_vec();
 
         let mut variables = HashMap::new();
 
@@ -194,46 +185,46 @@ impl AocDay<(i64, i64)> for Day7 {
 
             variables
                 .entry(locationx.clone())
-                .or_insert(Real::new_const(locationx.as_str()));
+                .or_insert(Real::fresh_const(locationx.as_str()));
 
             let locationy = format!("{location}.y");
             variables
                 .entry(locationy.clone())
-                .or_insert(Real::new_const(locationy.as_str()));
+                .or_insert(Real::fresh_const(locationy.as_str()));
 
-            match instruction {
+            match *instruction {
                 Coordinate(_) => {}
                 MapInstruction::Offset(_, other) => {
                     let locationx = format!("{other}.x");
                     variables
                         .entry(locationx.clone())
-                        .or_insert(Real::new_const(locationx.as_str()));
+                        .or_insert(Real::fresh_const(locationx.as_str()));
 
                     let locationy = format!("{other}.y");
                     variables
                         .entry(locationy.clone())
-                        .or_insert(Real::new_const(locationy.as_str()));
+                        .or_insert(Real::fresh_const(locationy.as_str()));
                 }
                 MapInstruction::Between(lhs, rhs) => {
                     let locationx = format!("{lhs}.x");
                     variables
                         .entry(locationx.clone())
-                        .or_insert(Real::new_const(locationx.as_str()));
+                        .or_insert(Real::fresh_const(locationx.as_str()));
 
                     let locationy = format!("{lhs}.y");
                     variables
                         .entry(locationy.clone())
-                        .or_insert(Real::new_const(locationy.as_str()));
+                        .or_insert(Real::fresh_const(locationy.as_str()));
 
                     let locationx = format!("{rhs}.x");
                     variables
                         .entry(locationx.clone())
-                        .or_insert(Real::new_const(locationx.as_str()));
+                        .or_insert(Real::fresh_const(locationx.as_str()));
 
                     let locationy = format!("{rhs}.y");
                     variables
                         .entry(locationy.clone())
-                        .or_insert(Real::new_const(locationy.as_str()));
+                        .or_insert(Real::fresh_const(locationy.as_str()));
                 }
             }
         }
@@ -244,15 +235,15 @@ impl AocDay<(i64, i64)> for Day7 {
 
             match instruction {
                 Coordinate((x, y)) => {
-                    solver.assert(locationx.eq(Real::from_int(&Int::from_i64(x))));
-                    solver.assert(locationy.eq(Real::from_int(&Int::from_i64(y))));
+                    solver.assert(locationx.eq(Real::from_rational(x, 1)));
+                    solver.assert(locationy.eq(Real::from_rational(y, 1)));
                 }
                 MapInstruction::Offset((x, y), other) => {
                     let otherx = variables.get(&format!("{other}.x")).unwrap();
                     let othery = variables.get(&format!("{other}.y")).unwrap();
 
-                    solver.assert(locationx.eq(otherx + Real::from_int(&Int::from_i64(x))));
-                    solver.assert(locationy.eq(othery + Real::from_int(&Int::from_i64(y))));
+                    solver.assert(locationx.eq(otherx + Real::from_rational(x, 1)));
+                    solver.assert(locationy.eq(othery + Real::from_rational(y, 1)));
                 }
                 MapInstruction::Between(lhs, rhs) => {
                     let lx = variables.get(&format!("{lhs}.x")).unwrap();
@@ -261,8 +252,8 @@ impl AocDay<(i64, i64)> for Day7 {
                     let rx = variables.get(&format!("{rhs}.x")).unwrap();
                     let ry = variables.get(&format!("{rhs}.y")).unwrap();
 
-                    solver.assert(locationx.eq((lx + rx).div(Real::from_int(&Int::from_i64(2)))));
-                    solver.assert(locationy.eq((ly + ry).div(Real::from_int(&Int::from_i64(2)))));
+                    solver.assert(locationx.eq((lx + rx) / Real::from_rational(2, 1)));
+                    solver.assert(locationy.eq((ly + ry) / Real::from_rational(2, 1)));
                 }
             }
         }
@@ -270,26 +261,12 @@ impl AocDay<(i64, i64)> for Day7 {
         let xx = variables.get(&format!("X.x")).unwrap();
         let xy = variables.get(&format!("X.y")).unwrap();
 
-        println!("check {:?}", solver.check());
+        solver.check();
 
-        let model = solver.get_model().unwrap();        
+        let model = solver.get_model().unwrap();   
         let a = model.eval(xx, true).unwrap();
         let b = model.eval(xy, true).unwrap();
-        println!("a {a:?} {b:?}");
 
-        // for solution in solver.solutions([xx, xy], false).take(1000) {
-        //     let solution = solution
-        //         .iter()
-        //         .println()
-        //         .map(Real::as_rational)
-        //         .map(Option::unwrap)
-        //         .collect_vec();
-        //     let (x1, _) = solution[0];
-        //     let (x2, _) = solution[1];
-
-        //     println!("x {x1},{x2}");
-        // }
-
-        Ok((0, 0))
+        Ok((a.as_rational().unwrap().0, b.as_rational().unwrap().0))
     }
 }
